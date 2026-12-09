@@ -1,11 +1,11 @@
-FROM node as front-build
+FROM node:24.22.3-bookworm-slim AS front-build
 
 COPY ./front /src
 
 WORKDIR /src
 
 RUN npm ci \
-    && npx @angular/cli build --optimization
+    && npm run build -- --optimization
 
 FROM gradle:jdk17 as back-build
 

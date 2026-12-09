@@ -18,7 +18,7 @@ L'application MicroCRM est une implémentation simplifiée d'un ["CRM" (Customer
 Ce [monorepo](https://en.wikipedia.org/wiki/Monorepo) contient les 2 composantes du projet "MicroCRM":
 
 - La partie serveur (ou "backend"), en Java SpringBoot 3;
-- La partie cliente (ou "frontend"), en Angular 17.
+- La partie cliente (ou "frontend"), en Angular 22.
 
 ### Démarrer avec les sources
 
@@ -58,7 +58,7 @@ Puis ouvrir l'URL http://localhost:8080 dans votre navigateur.
 
 ##### Dépendances
 
-- [NPM >= 10.2.4](https://www.npmjs.com/)
+- [Node.js 24 LTS](https://nodejs.org/) à partir de la version 24.15, avec npm
 
 ##### Procédure
 
@@ -71,13 +71,13 @@ Puis ouvrir l'URL http://localhost:8080 dans votre navigateur.
 2. (La première fois seulement) Installer les dépendances NodeJS:
 
    ```shell
-   npm install
+   npm ci
    ```
 
 3. Démarrer le service de développement:
 
    ```shell
-   npx @angular/cli serve
+   npm start
    ```
 
 Puis ouvrir l'URL http://localhost:4200 dans votre navigateur.

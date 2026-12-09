@@ -23,21 +23,25 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let pers of persons; first as isFirst">
-            <td>
-              <a [routerLink]="['persons', pers.id]"
-                >{{ pers.firstName }} {{ pers.lastName }}</a
-              >
-            </td>
-            <td>{{ pers.email }}</td>
-            <td>{{ pers.updatedAt | date }}</td>
-          </tr>
-          <tr *ngIf="persons.length === 0">
-            <td colspan="3" class="has-text-centered is-italic">
-              No person yet.
-              <a [routerLink]="['persons/new']">Create one</a>
-            </td>
-          </tr>
+          @for (pers of persons; track pers) {
+            <tr>
+              <td>
+                <a [routerLink]="['persons', pers.id]"
+                  >{{ pers.firstName }} {{ pers.lastName }}</a
+                >
+              </td>
+              <td>{{ pers.email }}</td>
+              <td>{{ pers.updatedAt | date }}</td>
+            </tr>
+          }
+          @if (persons.length === 0) {
+            <tr>
+              <td colspan="3" class="has-text-centered is-italic">
+                No person yet.
+                <a [routerLink]="['persons/new']">Create one</a>
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -65,18 +69,22 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let org of organizations">
-            <td>
-              <a [routerLink]="['organizations', org.id]">{{ org.name }}</a>
-            </td>
-            <td>{{ org.updatedAt | date }}</td>
-          </tr>
-          <tr *ngIf="organizations.length === 0">
-            <td colspan="3" class="has-text-centered is-italic">
-              No organization yet.
-              <a [routerLink]="['organization/new']">Create one</a>
-            </td>
-          </tr>
+          @for (org of organizations; track org) {
+            <tr>
+              <td>
+                <a [routerLink]="['organizations', org.id]">{{ org.name }}</a>
+              </td>
+              <td>{{ org.updatedAt | date }}</td>
+            </tr>
+          }
+          @if (organizations.length === 0) {
+            <tr>
+              <td colspan="3" class="has-text-centered is-italic">
+                No organization yet.
+                <a [routerLink]="['organization/new']">Create one</a>
+              </td>
+            </tr>
+          }
         </tbody>
       </table>
     </div>
