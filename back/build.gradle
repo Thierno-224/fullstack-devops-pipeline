@@ -4,6 +4,7 @@ plugins {
 	id 'io.spring.dependency-management' version '1.1.4'
 	id 'com.adarshr.test-logger' version '4.0.0'
 	id 'jacoco'
+	id "org.sonarqube" version "7.6.0.18749"
 }
 
 group = 'com.openclassroom.devops.orion'
@@ -42,5 +43,32 @@ jacocoTestReport {
 		xml.required = true
 		html.required = true
 		csv.required = false
+	}
+}
+
+sonar {
+	properties {
+		property 'sonar.projectKey', 'Thierno-224_fullstack-devops-pipeline'
+		property 'sonar.organization', 'thierno-224'
+		property 'sonar.sourceEncoding', 'UTF-8'
+
+		// Monorepo root directory
+		property 'sonar.projectBaseDir', rootProject.projectDir.parentFile.absolutePath
+
+		// Source code
+		property 'sonar.sources', 'back/src/main/java,front/src'
+
+		// Tests
+		property 'sonar.tests', 'back/src/test/java,front/src'
+		property 'sonar.test.inclusions', 'back/src/test/java/**/*.java,front/src/**/*.spec.ts'
+		property 'sonar.exclusions', 'front/src/**/*.spec.ts'
+
+		// Backend coverage
+		property 'sonar.coverage.jacoco.xmlReportPaths',
+				'back/build/reports/jacoco/test/jacocoTestReport.xml'
+
+		// Frontend coverage
+		property 'sonar.javascript.lcov.reportPaths',
+				'front/coverage/microcrm/lcov.info'
 	}
 }
