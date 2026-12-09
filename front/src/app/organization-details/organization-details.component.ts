@@ -1,5 +1,5 @@
-import { AsyncPipe, DatePipe, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Person, PersonService } from '../person.service';
@@ -7,9 +7,9 @@ import { Organization, OrganizationService } from '../organization.service';
 
 @Component({
   selector: 'app-organization-details',
-  standalone: true,
-  imports: [NgIf, FormsModule, AsyncPipe, NgFor, RouterLink, DatePipe],
+  imports: [FormsModule, RouterLink, DatePipe],
   templateUrl: './organization-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './organization-details.component.css'
 })
 export class OrganizationDetailsComponent implements OnInit {

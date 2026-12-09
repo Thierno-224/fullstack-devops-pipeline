@@ -3,10 +3,12 @@
     <div class="level">
       <div class="level-left">
         <h2 class="title level-item is-size-2">
-          <span *ngIf="isNew">New person</span>
-          <span *ngIf="!isNew"
-            >Person "{{ person.firstName }} {{ person.lastName }}"</span
-          >
+          @if (isNew) {
+            <span>New person</span>
+          }
+          @if (!isNew) {
+            <span>Person "{{ person.firstName }} {{ person.lastName }}"</span>
+          }
         </h2>
       </div>
       <div class="level-right">
@@ -47,14 +49,13 @@
               #firstName="ngModel"
             />
           </div>
-          <p
-            *ngIf="firstName.invalid && (firstName.dirty || firstName.touched)"
-            class="help is-danger"
-          >
-            <span *ngIf="firstName.errors?.['required']"
-              >First name is required.</span
-            >
-          </p>
+          @if (firstName.invalid && (firstName.dirty || firstName.touched)) {
+            <p class="help is-danger">
+              @if (firstName.errors?.["required"]) {
+                <span>First name is required.</span>
+              }
+            </p>
+          }
         </div>
         <div class="field">
           <label class="label">Last name *</label>
@@ -73,14 +74,13 @@
               #lastName="ngModel"
             />
           </div>
-          <p
-            *ngIf="lastName.invalid && (lastName.dirty || lastName.touched)"
-            class="help is-danger"
-          >
-            <span *ngIf="lastName.errors?.['required']"
-              >Last name is required.</span
-            >
-          </p>
+          @if (lastName.invalid && (lastName.dirty || lastName.touched)) {
+            <p class="help is-danger">
+              @if (lastName.errors?.["required"]) {
+                <span>Last name is required.</span>
+              }
+            </p>
+          }
         </div>
         <div class="field">
           <label class="label">Email</label>
@@ -98,14 +98,13 @@
               #email="ngModel"
             />
           </div>
-          <p
-            *ngIf="email.invalid && (email.dirty || email.touched)"
-            class="help is-danger"
-          >
-            <span *ngIf="email.errors?.['email']"
-              >Email must be a valid email address.</span
-            >
-          </p>
+          @if (email.invalid && (email.dirty || email.touched)) {
+            <p class="help is-danger">
+              @if (email.errors?.["email"]) {
+                <span>Email must be a valid email address.</span>
+              }
+            </p>
+          }
         </div>
         <div class="field">
           <label class="label">Phone</label>
@@ -123,14 +122,13 @@
               placeholder="+1 (988) 112-8197"
             />
           </div>
-          <p
-            *ngIf="phone.invalid && (phone.dirty || phone.touched)"
-            class="help is-danger"
-          >
-            <span *ngIf="phone.errors?.['tel']"
-              >Phone must be a valid phone number.</span
-            >
-          </p>
+          @if (phone.invalid && (phone.dirty || phone.touched)) {
+            <p class="help is-danger">
+              @if (phone.errors?.["tel"]) {
+                <span>Phone must be a valid phone number.</span>
+              }
+            </p>
+          }
         </div>
       </div>
       <div class="column">
@@ -160,9 +158,11 @@
                 [ngModelOptions]="{ standalone: true }"
               >
                 <option [ngValue]="null">Add organization</option>
-                <option [ngValue]="org" *ngFor="let org of organizations">
-                  {{ org.name }}
-                </option>
+                @for (org of organizations; track org) {
+                  <option [ngValue]="org">
+                    {{ org.name }}
+                  </option>
+                }
               </select>
             </div>
           </div>
@@ -178,23 +178,25 @@
         </div>
         <table class="table is-fullwidth">
           <tbody>
-            <tr *ngFor="let org of organizations">
-              <td>
-                <a
-                  class="is-size-4"
-                  [routerLink]="['/organizations', org.id]"
-                  >{{ org.name }}</a
-                >
-              </td>
-              <td>
-                <button
-                  class="button is-danger ml-5 is-pulled-right"
-                  (click)="removeOrganization(org)"
-                >
-                  <span class="has-text-weight-bold">X</span>
-                </button>
-              </td>
-            </tr>
+            @for (org of organizations; track org) {
+              <tr>
+                <td>
+                  <a
+                    class="is-size-4"
+                    [routerLink]="['/organizations', org.id]"
+                    >{{ org.name }}</a
+                  >
+                </td>
+                <td>
+                  <button
+                    class="button is-danger ml-5 is-pulled-right"
+                    (click)="removeOrganization(org)"
+                  >
+                    <span class="has-text-weight-bold">X</span>
+                  </button>
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
