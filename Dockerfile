@@ -1,57 +1,35 @@
-FROM node:24.22.3-bookworm-slim AS front-build
+FROM node:24.23.0-bookworm-slim AS front-build
+
+WORKDIR /src
+
+COPY ./front/package-lock.json ./front/package.json ./
+
+RUN npm ci
 
 COPY ./front /src
 
+RUN npm run build -- --optimization
+
+FROM eclipse-temurin:21-jdk AS back-build
+
 WORKDIR /src
-
-RUN npm ci \
-    && npm run build -- --optimization
-
-FROM gradle:jdk17 as back-build
 
 COPY ./back /src
 
-WORKDIR /src
+RUN --mount=type=cache,target=/root/.gradle ./gradlew build
 
-RUN ./gradlew build
-
-FROM alpine:3.19 as front
+FROM caddy:2-alpine AS front
 
 COPY --from=front-build /src/dist/microcrm/browser /app/front
-COPY misc/docker/Caddyfile /app/Caddyfile
 
-RUN apk add caddy
+COPY misc/docker/Caddyfile /etc/caddy/Caddyfile
 
-WORKDIR /app
-
-EXPOSE 80
-EXPOSE 443
-
-CMD ["/usr/sbin/caddy", "run"]
-
-FROM alpine:3.19 as back
+FROM eclipse-temurin:21-jre AS back
 
 COPY --from=back-build /src/build/libs/microcrm-0.0.1-SNAPSHOT.jar /app/back/microcrm-0.0.1-SNAPSHOT.jar
 
-RUN apk add openjdk21-jre-headless
-
 WORKDIR /app
 
-EXPOSE 4200
+EXPOSE 8080
 
 CMD ["java", "-jar", "/app/back/microcrm-0.0.1-SNAPSHOT.jar"]
-
-FROM alpine:3.19 as standalone
-
-COPY --from=front / /
-COPY --from=back / /
-COPY misc/docker/supervisor.ini /app/supervisor.ini
-
-RUN apk add supervisor
-
-WORKDIR /app
-
-CMD ["/usr/bin/supervisord", "-c", "/app/supervisor.ini"]
-
-
-

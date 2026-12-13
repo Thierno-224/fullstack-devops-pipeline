@@ -1,5 +1,27 @@
+# Backend
 /back/.gradle
 /back/build
+/back/bin
+
+# Frontend
 /front/dist
 /front/node_modules
 /front/.angular
+/front/coverage
+
+# Git
+.git
+.github
+
+# IDE
+**/.idea
+**/.vscode
+**/*.iml
+
+# macOS
+**/.DS_Store
+
+# Sécurité
+**/.env
+**/.env.*
+!**/.env.example
