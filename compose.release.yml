@@ -1,0 +1,10 @@
+services:
+  frontend:
+    image: ghcr.io/thierno-224/microcrm-frontend:latest
+    ports:
+      - "127.0.0.1:4200:80"
+
+  backend:
+    image: ghcr.io/thierno-224/microcrm-backend:latest
+    ports:
+      - "127.0.0.1:8080:8080"
