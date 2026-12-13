@@ -180,6 +180,9 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v7
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -200,6 +203,7 @@ jobs:
           tags: |
             ghcr.io/thierno-224/microcrm-frontend:latest
             ghcr.io/thierno-224/microcrm-frontend:${{ github.sha }}
+          platforms: linux/amd64,linux/arm64
 
       - name: publish image backend
         uses: docker/build-push-action@v7
@@ -211,3 +215,4 @@ jobs:
           tags: |
             ghcr.io/thierno-224/microcrm-backend:latest
             ghcr.io/thierno-224/microcrm-backend:${{ github.sha }}
+          platforms: linux/amd64,linux/arm64
