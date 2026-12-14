@@ -32,10 +32,10 @@ services:
       - elasticsearch
     volumes:
       - ./monitoring/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
-
-
+      - ./monitoring/logs/backend:/logs/backend:ro
+      - ./monitoring/logs/frontend:/logs/frontend:ro
+      - lsdata01:/usr/share/logstash/data
 
 volumes:
   esdata01:
-
-
+  lsdata01:
