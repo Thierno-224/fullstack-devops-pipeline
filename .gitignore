@@ -4,3 +4,5 @@
 # JetBrains IDEs
 .idea/
 *.iml
+/back/logs/
+/monitoring/logs/

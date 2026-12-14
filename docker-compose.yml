@@ -6,6 +6,8 @@ services:
       target: front
     ports:
       - "127.0.0.1:4200:80"
+    volumes:
+      - ./monitoring/logs/frontend:/var/log/caddy
 
   backend:
     build:
@@ -14,4 +16,6 @@ services:
       target: back
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - ./monitoring/logs/backend:/app/logs
   
