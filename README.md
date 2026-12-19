@@ -1,155 +1,201 @@
 <p align="center">
-   <img src="./front/src/favicon.png" width="192px" />
+  <img src="./front/src/favicon.png" width="192" alt="MicroCRM" />
 </p>
 
-# MicroCRM (P7 - Développeur Full-Stack - Java et Angular - Mettez en œuvre l'intégration et le déploiement continu d'une application Full-Stack)
+# MicroCRM — Fullstack DevOps Pipeline
 
-MicroCRM est une application de démonstration basique ayant pour être objectif de servir de socle pour le module "P7 - Développeur Full-Stack".
+Projet P7 OpenClassrooms — Scénario Orion, option B.
 
-L'application MicroCRM est une implémentation simplifiée d'un ["CRM" (Customer Relationship Management)](https://fr.wikipedia.org/wiki/Gestion_de_la_relation_client). Les fonctionnalités sont limitées à la création, édition et la visualisations des individus liés à des organisations.
+MicroCRM est une application de gestion de la relation client (CRM) permettant de consulter, créer et modifier des personnes associées à des organisations.
 
-![Page d'accueil](./misc/screenshots/screenshot_1.png)
-![Édition de la fiche d'un individu](./misc/screenshots/screenshot_2.png)
+L'objectif du projet est d'automatiser la construction, les tests, la livraison et le monitoring de l'application.
 
-## Code source
+## 1. Choix techniques
 
-### Organisation
+| Technologie | Justification |
+| --- | --- |
+| Angular 22 / Node.js 24 | Développement et construction du frontend |
+| Java 21 / Spring Boot 3.5.16 | Développement du backend avec une version Java LTS |
+| Gradle Wrapper 8.7 | Gestion des dépendances et construction reproductible |
+| HSQLDB | Base de données embarquée, sans serveur supplémentaire |
+| GitHub Actions | Automatisation du pipeline CI/CD |
+| SonarQube Cloud | Analyse de la qualité et de la sécurité du code |
+| Docker / Docker Compose | Isolation et orchestration des services |
+| Caddy | Serveur web léger pour le frontend |
+| GHCR | Distribution des images Docker AMD64 et ARM64 |
+| ELK 8.19.26 | Centralisation et visualisation des logs |
 
-Ce [monorepo](https://en.wikipedia.org/wiki/Monorepo) contient les 2 composantes du projet "MicroCRM":
+Le monorepo facilite la gestion du frontend et du backend dans un pipeline unique.
 
-- La partie serveur (ou "backend"), en Java SpringBoot 3;
-- La partie cliente (ou "frontend"), en Angular 22.
+Le Dockerfile multi-stage sépare la compilation de l'exécution afin de réduire la taille des images finales et leur surface d'attaque.
 
-### Démarrer avec les sources
+## 2. Prérequis
 
-#### Serveur
+- Git
+- Docker Engine ou Docker Desktop
+- Docker Compose v2
 
-##### Dépendances
+Pour une exécution sans Docker :
 
-- [OpenJDK >= 17](https://openjdk.org/)
+- JDK 21
+- Node.js 24.23.0 et npm
+- Chrome ou Chromium pour les tests frontend
 
-##### Procédure
+## 3. Installation et démarrage
 
-1. Se positionner dans le répertoire `back` avec une invite de commande:
+Cloner le dépôt :
 
-   ```shell
-   cd back
-   ```
-
-2. Construire le JAR:
-
-   ```shell
-   # Sur Linux
-   ./gradlew build
-
-   # Sur Windows
-   gradlew.bat build
-   ```
-
-3. Démarrer le service:
-
-   ```shell
-   java -jar build/libs/microcrm-0.0.1-SNAPSHOT.jar
-   ```
-
-Puis ouvrir l'URL http://localhost:8080 dans votre navigateur.
-
-#### Client
-
-##### Dépendances
-
-- [Node.js 24 LTS](https://nodejs.org/) à partir de la version 24.15, avec npm
-
-##### Procédure
-
-1. Se positionner dans le répertoire `front` avec une invite de commande:
-
-   ```shell
-   cd front
-   ```
-
-2. (La première fois seulement) Installer les dépendances NodeJS:
-
-   ```shell
-   npm ci
-   ```
-
-3. Démarrer le service de développement:
-
-   ```shell
-   npm start
-   ```
-
-Puis ouvrir l'URL http://localhost:4200 dans votre navigateur.
-
-### Exécution des tests
-
-#### Client
-
-**Dépendances**
-
-- Google Chrome ou Chromium
-
-Dans votre terminal:
-
-```shell
-cd front
-CHROME_BIN=</path/to/google/chrome> npm test
+```bash
+git clone https://github.com/Thierno-224/fullstack-devops-pipeline.git
+cd fullstack-devops-pipeline
 ```
 
-#### Serveur
+Construire et démarrer l'application :
 
-Dans votre terminal:
+```bash
+docker compose up -d --build
+```
 
-```shell
+| Service | Adresse |
+| --- | --- |
+| Frontend | http://localhost:4200 |
+| Backend | http://localhost:8080 |
+
+Arrêter l'application :
+
+```bash
+docker compose down
+```
+
+## 4. Exécution sans Docker
+
+### Backend
+
+```bash
 cd back
-./gradlew test
+./gradlew bootRun
 ```
 
-### Images Docker
+### Frontend
 
-#### Client
+Dans un second terminal, depuis la racine du projet :
 
-##### Construire l'image
-
-```shell
-docker build --target front -t orion-microcrm-front:latest .
+```bash
+cd front
+npm ci
+npm start
 ```
 
-##### Exécuter l'image
+## 5. Tests automatisés
 
-```shell
-docker run -it --rm -p 80:80 -p 443:443 orion-microcrm-front:latest
+### Frontend — Jasmine, Karma et LCOV
+
+```bash
+cd front
+npm ci
+npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
 ```
 
-L'application sera disponible sur https://localhost.
+Rapports : `front/coverage/microcrm/`
 
-#### Serveur
+### Backend — JUnit et JaCoCo
 
-##### Construire l'image
-
-```shell
-docker build --target back -t orion-microcrm-back:latest .
+```bash
+cd back
+./gradlew build
 ```
 
-##### Exécuter l'image
+Rapports : `back/build/reports/`
 
-```shell
-docker run -it --rm -p 8080:8080 orion-microcrm-back:latest
+## 6. Pipeline CI/CD
+
+Le workflow `.github/workflows/ci.yml` est déclenché lors
+des push sur `main` et des Pull Requests ciblant `main`.
+
+```mermaid
+flowchart TD
+    A[Push / Pull Request] --> B[Frontend : build et tests]
+    A --> C[Backend : build et tests]
+    B --> D[SonarQube Cloud]
+    C --> D
+    D --> E{Push sur main ?}
+    E -->|Oui| F[Construction des images Docker]
+    F --> G[Publication GHCR]
+    E -->|Non| H[Fin]
 ```
 
-L'API sera disponible sur http://localhost:8080.
+Les rapports de tests et de couverture sont disponibles
+dans les artifacts GitHub Actions pendant sept jours.
 
-#### Tout en un
+Les secrets `SONAR_TOKEN` et `GITHUB_TOKEN` permettent
+l'authentification auprès de SonarQube Cloud et de GHCR.
 
-```shell
-docker build --target standalone -t orion-microcrm-standalone:latest .
+## 7. Déploiement
+
+Les images Docker sont automatiquement publiées sur GHCR :
+
+- `ghcr.io/thierno-224/microcrm-frontend:latest`
+- `ghcr.io/thierno-224/microcrm-backend:latest`
+
+Après avoir arrêté toute instance utilisant les mêmes ports,
+déployer les images sans reconstruire le code source :
+
+```bash
+docker compose -f compose.release.yml up -d --pull always
 ```
 
-##### Exécuter l'image
+Arrêter le déploiement :
 
-```shell
-docker run -it --rm -p 8080:8080 -p 80:80 -p 443:443 orion-microcrm-standalone:latest
+```bash
+docker compose -f compose.release.yml down
 ```
 
-L'application sera disponible sur https://localhost et l'API sur http://localhost:8080.
+## 8. Monitoring avec ELK
+
+La stack ELK centralise les logs JSON de Spring Boot et Caddy.
+
+```mermaid
+flowchart LR
+    A[Spring Boot] --> C[Logstash]
+    B[Caddy] --> C
+    C --> D[Elasticsearch]
+    D --> E[Kibana]
+```
+
+Démarrer l'application avec le Compose de développement,
+puis démarrer le monitoring :
+
+```bash
+docker compose up -d --build
+docker compose -f docker-compose-elk.yml up -d
+```
+
+| Service | Adresse |
+| --- | --- |
+| Elasticsearch | http://localhost:9200 |
+| Kibana | http://localhost:5601 |
+
+Créer les Data Views `microcrm-backend` et
+`microcrm-frontend` dans Kibana avec le champ `@timestamp`.
+
+Le monitoring permet de suivre les erreurs, le volume des
+logs, les statuts HTTP et les temps de réponse de Caddy.
+
+Prévoir jusqu'à 4 Gio de mémoire pour ELK, en complément
+des ressources nécessaires à MicroCRM.
+
+Arrêter le monitoring :
+
+```bash
+docker compose -f docker-compose-elk.yml down
+```
+
+Les volumes Docker assurent la persistance des données.
+
+**Note :** la sécurité Elasticsearch est désactivée pour
+cet environnement pédagogique local. Cette configuration
+n'est pas destinée à la production.
+
+## Auteur
+
+Thierno Mawiatou Bah — OpenClassrooms
