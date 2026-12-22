@@ -4,11 +4,17 @@
 
 # MicroCRM — Fullstack DevOps Pipeline
 
+[![Fullstack CI/CD](https://github.com/Thierno-224/fullstack-devops-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Thierno-224/fullstack-devops-pipeline/actions/workflows/ci.yml)
+
 Projet P7 OpenClassrooms — Scénario Orion, option B.
 
 MicroCRM est une application de gestion de la relation client (CRM) permettant de consulter, créer et modifier des personnes associées à des organisations.
 
-L'objectif du projet est d'automatiser la construction, les tests, la livraison et le monitoring de l'application.
+L'objectif du projet est d'automatiser la construction, les tests, la livraison et le monitoring de l'application fournie dans le cadre de la formation.
+
+**Contributions principales :** CI/CD pour le monorepo, collecte des rapports de tests, analyse SonarQube Cloud, conteneurisation multi-stage, publication GHCR multi-architecture, centralisation des logs avec ELK et mise à jour des dépendances Spring Boot.
+
+[Voir une exécution réussie du pipeline](https://github.com/Thierno-224/fullstack-devops-pipeline/actions/runs/50482294135) · [Historique des workflows](https://github.com/Thierno-224/fullstack-devops-pipeline/actions).
 
 ## 1. Choix techniques
 
@@ -123,6 +129,8 @@ flowchart TD
     F --> G[Publication GHCR]
     E -->|Non| H[Fin]
 ```
+
+La publication sur GHCR dépend de la réussite du job SonarQube. Le blocage selon le résultat du Quality Gate doit être vérifié séparément ; le workflow lance actuellement l'analyse.
 
 Les rapports de tests et de couverture sont disponibles
 dans les artifacts GitHub Actions pendant sept jours.
